@@ -1,17 +1,18 @@
-from sklearn.feature_extraction.text import TfidfVectorizer
-from sklearn.metrics.pairwise import cosine_similarity
+
+from skill_extractor import extract_skills
 
 
 def calculate_match_score(resume_text, job_description):
 
-    documents = [resume_text, job_description]
+    resume_skills = set(extract_skills(resume_text))
+    job_skills = set(extract_skills(job_description))
 
-    vectorizer = TfidfVectorizer()
+    if not job_skills:
+        return 0
 
-    vectors = vectorizer.fit_transform(documents)
+    matched_skills = resume_skills.intersection(job_skills)
 
-    similarity = cosine_similarity(vectors[0], vectors[1])[0][0]
+    score = (len(matched_skills) / len(job_skills)) * 100
 
-    score = round(similarity * 100, 2)
+    return round(score, 2)
 
-    return score

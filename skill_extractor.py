@@ -1,33 +1,30 @@
-SKILLS = [
-    "Python",
-    "Java",
-    "C++",
-    "SQL",
-    "HTML",
-    "CSS",
-    "JavaScript",
-    "React",
-    "Flask",
-    "Django",
-    "Machine Learning",
-    "Deep Learning",
-    "TensorFlow",
-    "PyTorch",
-    "Git",
-    "GitHub",
-    "Docker",
-    "AWS"
-]
+
+import re
+from skills_database import SKILLS_DATABASE
 
 
 def extract_skills(text):
 
-    text = text.lower()
+    if not text:
+        return []
 
+    text = text.lower()
     found_skills = []
 
-    for skill in SKILLS:
-        if skill.lower() in text:
-            found_skills.append(skill)
+    for category, skills in SKILLS_DATABASE.items():
 
-    return found_skills
+        for skill, aliases in skills.items():
+
+            for alias in aliases:
+
+                pattern = (
+                    r"(?<![a-z0-9])"
+                    + re.escape(alias.lower())
+                    + r"(?![a-z0-9])"
+                )
+
+                if re.search(pattern, text):
+                    found_skills.append(skill)
+                    break
+
+    return sorted(set(found_skills))
